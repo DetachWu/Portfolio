@@ -46,6 +46,8 @@ const names = work.authors?.split(", ") ?? [];
           <h2 id={`${work.id}-title`}>{work.name}</h2>
           {work.title && <p class="subtitle">{work.title}</p>}
           <p class="description">{work.description}</p>
+          <h3>My role</h3>
+          <p>{work.role}</p>
           <h3>Reflection</h3>
           <p>{work.reflection}</p>
           {names.length > 0 && (
