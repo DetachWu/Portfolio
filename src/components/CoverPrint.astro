@@ -1,0 +1,110 @@
+---
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const { sin, cos, PI } = Math;
+const tau = 2 * PI;
+const round = (n: number) => Number(n.toFixed(2));
+const ribbon = id === "ideaverse"
+  ? Array.from({ length: 147 }, (_, i) => {
+      const t = tau * i / 147;
+      return {
+        x: round(300 + 88 * sin(t) + 140 * sin(2 * t)),
+        y: round(261 + 76 * cos(t) - 114 * cos(2 * t)),
+        z: -sin(3 * t),
+        r: round(46 + 12 * cos(3 * t)),
+      };
+    }).sort((a, b) => a.z - b.z)
+  : [];
+
+// Smooth cubic segments keep the waves small enough to inline in the static page.
+function contour(i: number) {
+  const f = i / 84;
+  const y = (v: number) =>
+    112 + f * 278 + sin(2 * tau * v + f * 5) * sin(PI * v) * 71 + cos(7 * v - f * 7) * 28;
+  const segments = 16;
+  const dx = 580 / (3 * segments);
+  const tangent = (v: number) => (y(v + .001) - y(v - .001)) / (.006 * segments);
+  let d = `M10 ${round(y(0))}C${round(10 + dx)} ${round(y(0) + tangent(0))} `;
+  for (let j = 1; j <= segments; j++) {
+    const v = j / segments;
+    const x = 10 + 580 * v;
+    if (j === 2) d += "S";
+    d += `${round(x - dx)} ${round(y(v) - tangent(v))} ${round(x)} ${round(y(v))} `;
+  }
+  return d;
+}
+
+const blocks: string[] = [];
+if (id === "kiwi-plus") {
+  for (let level = 0; level < 4; level++) {
+    const bound = 4 - level;
+    for (let y = -bound; y <= bound; y++) {
+      for (let x = -bound; x <= bound; x++) {
+        if (Math.abs(x) < 2 || Math.abs(y) < 2) {
+          blocks.push(`translate(${268 + (x-y)*32} ${283 + (x+y)*16 - 36*level})`);
+        }
+      }
+    }
+  }
+}
+---
+
+<svg class="artwork" viewBox="0 0 600 480" aria-hidden="true" focusable="false" fill="currentColor">
+  {id === "ideaverse" && ribbon.map(({ x, y, z, r }) => (
+    <>
+      <circle cx={x} cy={y} r={r} stroke="var(--stock)" stroke-width="2.8" />
+      {z > .995 && <circle cx={x} cy={y} r={round(r * .42)} fill="var(--cream)" />}
+    </>
+  ))}
+  {id === "wordcraft" && Array.from({ length: 21 }, (_, i) => {
+    const x = round(385 - 8.2 * i);
+    const y = round(300 + 6.4 * i);
+    return (
+      <text x={x} y={y} font-weight="930" font-size="533" text-anchor="middle"
+        fill={i === 20 ? "var(--cream)" : "currentColor"}
+        stroke={i === 20 ? "currentColor" : "var(--stock)"} stroke-width={i === 20 ? 4 : 2.1}
+        transform={`rotate(-12 ${x} ${y})`}>a</text>
+    );
+  })}
+  {id === "neural-tide" && (
+    <g stroke="currentColor" fill="none" stroke-width="2.4">
+      {Array.from({ length: 85 }, (_, i) => <path d={contour(i)} />)}
+    </g>
+  )}
+  {id === "kiwi-plus" && (
+    <>
+      <defs>
+        <g id="cube" stroke="var(--stock)" stroke-width="2">
+          <path d="M0 0l32 16v36L0 36zM32 16 64 0v36L32 52z" />
+          <path d="M0 0l32-16L64 0 32 16z" fill="var(--cream)" stroke="currentColor" />
+        </g>
+      </defs>
+      <g transform="translate(300 240) scale(1.14) translate(-300 -264)">
+        {blocks.map((transform) => <use href="#cube" transform={transform} />)}
+      </g>
+    </>
+  )}
+  {id === "mana-mingle" && (
+    <>
+      <defs>
+        <path id="spark" d="M0 -100 Q3 -11 52 -52 Q13 -4 100 0 Q11 3 52 52 Q4 13 0 100 Q-3 11 -52 52 Q-13 4 -100 0 Q-11 -3 -52 -52 Q-4 -13 0 -100" />
+      </defs>
+      {[1, -1].map((direction) => (
+        <g transform={direction === 1 ? "translate(205 182)" : "translate(395 298)"}>
+          {Array.from({ length: 17 }, (_, i) => (
+            <use href="#spark" fill={i % 2 ? "var(--stock)" : "currentColor"}
+              transform={`rotate(${round(direction * (17 + 3.2 * i))}) scale(${(188 - i * 9) / 100})`} />
+          ))}
+        </g>
+      ))}
+      <use href="#spark" transform="translate(300 237) rotate(12) scale(1.42)" fill="var(--cream)" />
+      <use href="#spark" transform="translate(460 82) scale(.46)" />
+      <use href="#spark" transform="translate(132 411) scale(.4)" />
+      <use href="#spark" transform="translate(60 291) scale(.18)" />
+      <use href="#spark" transform="translate(533 202) scale(.15)" />
+    </>
+  )}
+</svg>

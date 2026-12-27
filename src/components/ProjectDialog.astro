@@ -1,0 +1,45 @@
+---
+import type { Work } from "../config";
+interface Props {
+  work: Work;
+  index: number;
+  total: number;
+  image: string;
+  link: string;
+}
+const { work, index, total, image, link } = Astro.props;
+---
+<dialog class="project" id={work.id} aria-labelledby={`${work.id}-title`}>
+  <button class="close disc" aria-label="Close project" autofocus>
+    <svg aria-hidden="true"><use href="#plus" /></svg>
+  </button>
+  <div class="spread">
+    {image && (
+      <div class="media" data-work={work.id}>
+        <img src={image} alt={work.alt} width={work.imageSize[0]} height={work.imageSize[1]}
+          loading="lazy" decoding="async" />
+      </div>
+    )}
+    <div class="copy info">
+      <span>{work.kind}</span>
+      <h2 id={`${work.id}-title`}>{work.name}</h2>
+      {work.notes && <p>{work.notes}</p>}
+      {link && (
+        <a class="external" href={link} target="_blank" rel="noopener noreferrer">
+          <span class="label">{work.action}</span><svg aria-hidden="true"><use href="#out" /></svg>
+        </a>
+      )}
+      {total > 1 && (
+        <div class="pager">
+          <button class="disc" data-step="-1" aria-label="Previous project">
+            <svg aria-hidden="true"><use href="#forward" /></svg>
+          </button>
+          <button class="disc" data-step="1" aria-label="Next project">
+            <svg aria-hidden="true"><use href="#forward" /></svg>
+          </button>
+          <span>{index + 1} / {total}</span>
+        </div>
+      )}
+    </div>
+  </div>
+</dialog>
