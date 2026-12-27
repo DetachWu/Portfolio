@@ -312,7 +312,7 @@ figcaption { display: flex; align-items: center; gap: 18px; min-height: 54px; ma
 }
 /* Keep the project links and biography usable before the JS module runs. */
 main:not([data-ready]) .opener { display: none }
-main:not([data-ready]) .source {
+main:not([data-ready]) .volume .source {
   display: flex; inset: 0; height: auto;
   align-items: end; justify-content: start; padding: 0 var(--gutter) var(--edge);
   font-size: clamp(13px,1vw,18px); line-height: 1.2;
@@ -322,6 +322,6 @@ main:not([data-ready]) .source {
   #about:target .close { display: none }
 }
 @media(max-width:940px) {
-  main:not([data-ready]) .source { justify-content: flex-end }
+  main:not([data-ready]) .volume .source { justify-content: flex-end }
   main:not([data-ready]) .volume:not(.active) .source .label { display: none }
 }
