@@ -1,45 +1,81 @@
 ---
-import type { Work } from "../config";
+import type { Work } from "../works";
+import { siteConfig, urlFor } from "../config";
+
 interface Props {
   work: Work;
   index: number;
   total: number;
-  image: string;
-  link: string;
 }
-const { work, index, total, image, link } = Astro.props;
+
+const { work, index, total } = Astro.props;
+const first = work.figures[0];
+const paperRequest = `mailto:${siteConfig.social.email}?subject=${encodeURIComponent(work.name + " — paper request")}`;
+const isResearch = siteConfig.experience.some(({ id }) => id === work.id);
+const names = work.authors?.split(", ") ?? [];
 ---
 <dialog class="project" id={work.id} aria-labelledby={`${work.id}-title`}>
   <button class="close disc" aria-label="Close project" autofocus>
     <svg aria-hidden="true"><use href="#plus" /></svg>
   </button>
   <div class="spread">
-    {image && (
-      <div class="media" data-work={work.id}>
-        <img src={image} alt={work.alt} width={work.imageSize[0]} height={work.imageSize[1]}
-          loading="lazy" decoding="async" />
-      </div>
-    )}
-    <div class="copy info">
-      <span>{work.kind}</span>
-      <h2 id={`${work.id}-title`}>{work.name}</h2>
-      {work.notes && <p>{work.notes}</p>}
-      {link && (
-        <a class="external" href={link} target="_blank" rel="noopener noreferrer">
-          <span class="label">{work.action}</span><svg aria-hidden="true"><use href="#out" /></svg>
+    <div class="reading" tabindex="0" role="region" aria-label={`${work.name} project`}>
+      <figure class="media" data-work={work.id}>
+        <a class="full-size" href={urlFor(first.src)} target="_blank" rel="noopener noreferrer"
+          aria-label={`Open full-size image — ${work.name}`}>
+          <img class="main-image" src={urlFor(first.src)} alt={first.alt} loading="lazy" />
+          <span><svg aria-hidden="true"><use href="#out" /></svg></span>
         </a>
-      )}
-      {total > 1 && (
-        <div class="pager">
-          <button class="disc" data-step="-1" aria-label="Previous project">
-            <svg aria-hidden="true"><use href="#forward" /></svg>
-          </button>
-          <button class="disc" data-step="1" aria-label="Next project">
-            <svg aria-hidden="true"><use href="#forward" /></svg>
-          </button>
-          <span>{index + 1} / {total}</span>
+        <figcaption>
+          <span class="caption" aria-live="polite">{first.caption}</span>
+          {work.figures.length > 1 && (
+            <div class="thumbnails" role="group" aria-label="Project images">
+              {work.figures.map((fig, i) => (
+                <button type="button" aria-label={`Show image ${i + 1} — ${fig.caption}`}
+                  data-caption={fig.caption} data-alt={fig.alt} aria-pressed={i === 0}>
+                  <img src={urlFor(fig.src)} alt="" loading="lazy" />
+                </button>
+              ))}
+            </div>
+          )}
+        </figcaption>
+      </figure>
+      <div class="info" tabindex="0" role="region" aria-label="Description and credits">
+        <div class="story">
+          <p class="category">{work.kind}{work.venue && <span> · {work.venue}</span>}</p>
+          <h2 id={`${work.id}-title`}>{work.name}</h2>
+          {work.title && <p class="subtitle">{work.title}</p>}
+          <p class="description">{work.description}</p>
+          <h3>Reflection</h3>
+          <p>{work.reflection}</p>
+          {names.length > 0 && (
+            <div class="credit">
+              <h3>{isResearch ? "Authors" : "Team"}</h3>
+              <p>{names.map((name, i) => (
+                <>{i > 0 && ", "}{name.replace("*", "") === siteConfig.name ? <strong>{name}</strong> : name}</>
+              ))}</p>
+              {work.authors?.includes("*") && <p class="note">* Equal contribution</p>}
+              {work.advisor && <p class="note">Advised by {work.advisor}</p>}
+            </div>
+          )}
         </div>
-      )}
+      </div>
+    </div>
+    <div class="project-footer">
+      <a class="external" href={work.link ? urlFor(work.link) : paperRequest}
+        target={work.link ? "_blank" : undefined} rel="noopener noreferrer">
+        <span class="label">{work.action || "Request paper"}</span>
+        <svg aria-hidden="true"><use href="#out" /></svg>
+      </a>
+      <div class="pager">
+        <span>{index + 1} / {total}</span>
+        <button class="disc" data-step="-1" aria-label="Previous project">
+          <svg aria-hidden="true"><use href="#forward" /></svg>
+        </button>
+        <button class="disc" data-step="1" aria-label="Next project">
+          <svg aria-hidden="true"><use href="#forward" /></svg>
+        </button>
+      </div>
     </div>
   </div>
 </dialog>

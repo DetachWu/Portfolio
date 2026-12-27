@@ -1,4 +1,4 @@
-/* The five project spines share a page. Only the selected print opens out. */
+/* Each group is an independent foldout. */
 @font-face {
   font-family: "DM Sans";
   src: url("../assets/dm-sans.woff2") format("woff2");
@@ -28,15 +28,10 @@ button { border: 0; padding: 0; background: none }
 button:focus-visible,a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px }
 svg { display: block; flex: none; pointer-events: none }
 .symbols { position: absolute; width: 0; height: 0 }
-.site {
-  height: 100vh; height: 100svh;
-  min-height: clamp(625px,48vw,900px);
-  display: flex; flex-direction: column;
-  padding: 0 var(--pad) var(--pad);
-}
+.site { padding: 0 var(--pad) var(--pad) }
 header {
   display: flex; justify-content: space-between; align-items: center;
-  padding: clamp(30px,5svh,80px) 0 clamp(34px,5.8svh,84px);
+  padding: clamp(28px,4.6svh,68px) 0 clamp(22px,3.2svh,58px);
   gap: 2vw;
 }
 h1 {
@@ -55,30 +50,30 @@ nav { display: flex; align-items: center; gap: 2.5vw }
 }
 .nav-link svg,.external svg { width: 1em; height: 1em; transition: transform .24s }
 .label { border-bottom: 1.5px solid transparent; transition: border-color .24s }
-.shelf {
-  flex: 1; min-height: 0; position: relative;
-  display: grid;
-  grid-template-columns: var(--columns);
-  grid-template-rows: auto 1fr;
-  transition: grid-template-columns var(--fold);
-  isolation: isolate;
+.collection { scroll-margin-top: 18px }
+.collection + .collection { margin-top: clamp(22px,3.6svh,46px) }
+.group { display: flex; align-items: center; gap: 15px; margin-bottom: 7px }
+.group h2 { font-size: clamp(17px,1.42vw,26px); letter-spacing: -.033em; font-weight: 650 }
+.group h2 span { margin-left: .1em; font-size: .8em; font-weight: 490 }
+.group::before { content: ""; height: 1px; background: currentColor; order: 1; flex: 1 }
+.jump {
+  display: inline-flex; min-height: 44px; align-items: center; gap: .4em;
+  order: 2; font-size: clamp(15px,1.12vw,20px); letter-spacing: -.024em;
 }
-.group {
-  grid-row: 1; grid-column: span var(--count);
-  display: flex; align-items: center; gap: 12px;
-  font-size: clamp(15px,1.18vw,24px);
-  font-weight: 620; letter-spacing: -.025em;
-  line-height: 1; padding-bottom: 16px;
-}
-.group::after { content: ""; flex: 1; height: 1px; background: currentColor }
-.group:first-child:not(:only-of-type) { padding-right: 22px }
+.jump svg { width: 1.08em; height: 1.08em }
+#design .jump svg { transform: rotate(180deg) }
+.jump:hover { text-decoration: underline; text-underline-offset: 4px }
+.shelf { display: flex; height: clamp(400px,min(36vw,53svh),650px); isolation: isolate }
 .volume {
   position: relative; overflow: hidden; min-width: 0; min-height: 0;
-  container-type: inline-size;
+  container-type: size;
   color: var(--ink); background: var(--stock);
-  --gutter: clamp(12px,8.5cqw,2.6vw);
-  --edge: clamp(20px,2.2vw,60px);
+  flex: 7 1 0; transition: flex-grow var(--fold);
+  --gutter: clamp(10px,7.5cqw,2.1vw);
+  --edge: clamp(18px,5cqh,36px);
 }
+.volume.active { flex-grow: 22 }
+#design .volume.active { flex-grow: 19 }
 .volume::after {
   content: ""; pointer-events: none; position: absolute; inset: 0;
   background: url("../assets/paper.svg"); opacity: .048; mix-blend-mode: multiply;
@@ -93,26 +88,32 @@ nav { display: flex; align-items: center; gap: 2.5vw }
 [data-work="neural-tide"] { --stock: #193dda; --ink: #fff; --size: 15.4cqw }
 [data-work="kiwi-plus"] { --stock: #c7ee47; --size: 16.5cqw }
 [data-work="mana-mingle"] { --stock: #ffa6d3; --size: 14.3cqw }
+[data-work="cookcopilot"] { --stock: #ffdf4b; --size: 14.1cqw }
+[data-work="traceweave"] { --stock: #1944db; --ink: #fff; --size: 14.6cqw }
+[data-work="helix"] { --stock: #90eab8; --size: 19.5cqw }
+[data-work="ai-ching"] { --stock: #1f1d1c; --ink: #ffe47c; --size: 17.5cqw }
+[data-work="meaning-ish"] { --stock: #82dedc; --size: 13.9cqw }
+[data-work="forge"] { --stock: #ff7238; --size: 19cqw }
 .binding {
   display: flex; flex-direction: column; gap: .5em;
   position: absolute; left: var(--gutter); top: var(--edge);
   white-space: nowrap; pointer-events: none;
 }
-h3 {
-  font-size: min(var(--size),12vh); line-height: 1;
+.binding h3 {
+  font-size: min(var(--size),15cqh); line-height: 1;
   font-weight: 690; letter-spacing: -.052em;
 }
 .type {
-  font-size: clamp(12px,7.3cqw,1.38vw); letter-spacing: -.032em;
+  font-size: clamp(12px,7.3cqw,1.26vw); letter-spacing: -.032em;
   font-weight: 535; line-height: 1.12;
 }
 .print {
-  position: absolute; inset: 26% 0 15%;
+  position: absolute; inset: 31% 0 16%;
   pointer-events: none;
 }
 .print svg {
   position: absolute; height: 100%; left: 50%; top: 50%; transform: translate(-50%,-50%);
-  width: max(100%,min(45vw,68vh));
+  width: max(100%,69cqh);
 }
 .opener {
   position: absolute; display: flex; inset: 0; align-items: end;
@@ -147,13 +148,13 @@ body:has(dialog[open]) { overflow: hidden }
 dialog {
   --space: clamp(24px,3.4vw,54px);
   border: 0; color: var(--ink); background: var(--paper); padding: 0;
-  max-width: none; max-height: 92svh; width: min(90vw,1080px);
+  max-width: none; max-height: 92svh; width: min(94vw,1240px);
   overflow: auto; overscroll-behavior: contain;
 }
 dialog::backdrop { background: rgba(10,9,8,.62) }
 dialog[open] { animation: appear .18s both }
 .close {
-  position: absolute; z-index: 1; top: 16px; right: 16px; width: 44px;
+  position: absolute; z-index: 1; top: 12px; right: 12px; width: 44px;
   background: var(--paper); border-color: transparent;
 }
 .close svg { transform: rotate(45deg) }
@@ -162,64 +163,99 @@ dialog[open] { animation: appear .18s both }
     background: var(--ink); color: var(--paper); border-color: var(--ink); outline-color: var(--ink);
   }
 }
-.spread { display: grid; grid-template-columns: 1.18fr 1fr }
-/* The pager stays in place from the portrait poster to the wide screenshots. */
+.project { --space: clamp(24px,2.55vw,40px); overflow: hidden }
+.reading:focus-visible,.info:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px }
+.spread { display: flex; flex-direction: column; height: min(88svh,780px) }
+.reading { display: grid; grid-template-columns: 1.12fr 1fr; flex: 1; min-height: 0; grid-template-rows: 100% }
 .media {
-  display: grid; place-items: center; background: var(--stock);
-  grid-template: minmax(0,1fr) / minmax(0,1fr);
-  height: clamp(306px,74svh,690px);
-  padding: var(--space);
+  position: relative; background: var(--stock); color: var(--ink);
+  display: flex; flex-direction: column; min-width: 0; margin: 0;
+  padding: var(--space); padding-bottom: calc(var(--space) * .65);
 }
-.media img { display: block; width: 100%; height: 100%; object-fit: contain }
-.spread:not(:has(.media)) { display: block }
+.full-size { position: relative; min-height: 0; flex: 1; cursor: zoom-in }
+.main-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain }
+.full-size span {
+  display: grid; place-items: center; position: absolute; top: -12px; right: -12px;
+  width: 36px; height: 36px; border-radius: 50%; color: #121212; background: var(--paper);
+}
+.full-size span svg { width: 18px; height: 18px; transition: transform .2s }
+.full-size:hover svg { transform: translate(2px,-2px) }
+figcaption { display: flex; align-items: center; gap: 18px; min-height: 54px; margin-top: 18px }
+.caption { flex: 1; letter-spacing: -.02em; font-size: 15px; line-height: 1.25 }
+.thumbnails { display: flex; gap: 8px; align-items: center }
+.thumbnails button {
+  width: clamp(48px,4.3vw,72px); height: 46px; padding: 3px;
+  border: 1.5px solid transparent; opacity: .72; transition: opacity .2s;
+}
+.thumbnails button[aria-pressed="true"] { border-color: currentColor; opacity: 1 }
+.thumbnails button:hover { opacity: 1 }
+.thumbnails img { width: 100%; height: 100%; display: block; object-fit: cover; background: white }
+.info { overflow: auto; overscroll-behavior: contain; min-width: 0; scrollbar-width: thin }
+.story {
+  padding: var(--space); font-size: clamp(16px,1.19vw,18px); letter-spacing: -.018em;
+  line-height: 1.46; text-wrap: pretty;
+}
+.category { padding-right: 30px; font-size: 15px; font-weight: 560 }
+.story h2 { font-size: clamp(42px,4vw,62px); letter-spacing: -.055em; line-height: 1; margin: .23em 0 }
+.subtitle { font-size: 1.12em; line-height: 1.25; font-weight: 615; letter-spacing: -.035em }
+.story .description { margin-top: 1.2em }
+.story h3 { font-size: .94em; margin: 1.18em 0 .2em; font-weight: 720 }
+.credit { margin-top: 1.3em; border-top: 1px solid #16161640; font-size: 15px; line-height: 1.42 }
+.credit h3 { font-size: 1em }
+.note { margin-top: .3em; font-size: .93em }
+.project-footer {
+  padding: 12px var(--space); display: flex; align-items: center;
+  justify-content: space-between; gap: 8px; border-top: 1px solid #16161640;
+}
+.project-footer .external { font-size: 17px }
+.pager { display: flex; align-items: center; gap: 10px }
+.pager .disc { width: 44px }
+.pager .disc[data-step="-1"] { transform: rotate(180deg) }
+.pager span { font-size: 16px; margin-right: 8px; font-variant-numeric: tabular-nums }
 .copy { padding: var(--space); font-size: clamp(17px,1.45vw,22px); letter-spacing: -.026em; line-height: 1.45 }
 .copy h2 { font-size: clamp(36px,4.3vw,68px); letter-spacing: -.052em; line-height: 1.03; font-weight: 675; margin: .1em 0 .52em }
-.info { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; overflow-wrap: anywhere }
-.info p { margin-bottom: 1em; white-space: pre-line }
 .contacts { flex-wrap: wrap; gap: 0 24px }
 .copy .external .label { border-color: currentColor }
-.pager { padding-top: 32px; display: flex; gap: 10px; align-items: center }
-.pager .disc { width: 44px }
-.pager .disc:first-child { transform: rotate(180deg) }
-.pager span { font-size: 16px; margin-left: 4px; font-variant-numeric: tabular-nums }
 #about { width: min(90vw,720px) }
 #about p { margin: 1em 0; text-wrap: pretty }
 #about .external { max-width: 100%; overflow-wrap: anywhere }
-@media (min-width:941px) and (max-width:1150px) {
-  .volume:not(.active) .type { white-space: normal; max-width: 82cqw }
+@media (min-width:941px) {
+  .volume:not(.active) .type { white-space: normal; max-width: 85cqw }
+}
+@media (min-width:941px) and (max-height:800px) {
+  .project { --space: 24px }
+  .spread { height: 92svh }
+  .story { font-size: 16px; line-height: 1.4 }
+  .story h2 { font-size: 44px }
+  .story .description,.story h3,.credit { margin-top: .9em }
+  .credit { font-size: 14px }
+  .project-footer { padding-block: 8px }
 }
 @media (max-width:940px) {
   :root { --pad: clamp(14px,4vw,28px) }
-  .site { min-height: 740px }
-  header { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 18px 0 24px }
+  header { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 18px 0 13px }
   h1 { font-size: clamp(28px,8vw,46px) }
   .intro { grid-row: 2; grid-column: span 2; font-size: clamp(16px,4.4vw,19px) }
   .intro span { display: inline }
   nav { gap: clamp(12px,4vw,28px) }
   .nav-link { font-size: 16px; gap: .2em }
-  .shelf {
-    --strip: clamp(63px,8.3svh,86px);
-    --r: clamp(28px,4svh,42px);
-    --rest: calc(var(--closed-count) * var(--strip) + var(--group-count) * (var(--r) + 10px) - 10px);
-    min-height: calc(var(--rest) + 244px);
-    display: flex; flex-direction: column;
-  }
-  .group, .group:first-child:not(:only-of-type) {
-    flex: 0 0 var(--r); padding: 0; font-size: 14px; gap: 9px;
-  }
-  .group:not(:first-child) { margin-top: 10px }
+  .group { margin-bottom: 0; gap: 10px }
+  .group h2 { font-size: 16px }
+  .jump { font-size: 14px }
+  .collection + .collection { margin-top: 14px }
+  .shelf { --strip: clamp(66px,8.4svh,86px); height: auto; flex-direction: column }
   .volume {
-    flex: 0 0 var(--strip); transition: flex-basis var(--fold);
+    flex: none; height: var(--strip); transition: height var(--fold);
     --gutter: clamp(14px,4vw,24px);
     --edge: 12px;
     --headline: clamp(34px,min(12vw,6svh),56px);
   }
-  .volume.active { flex-basis: calc(100% - var(--rest)) }
+  .volume.active,#design .volume.active { flex-grow: 0; height: clamp(268px,37svh,428px) }
   .volume + .volume::before { background: linear-gradient(#1412071c,transparent 4px) }
   .binding { gap: 4px; top: 0; height: var(--strip); justify-content: center }
   .active .binding { top: calc(var(--edge) + 3px); height: auto }
-  h3 { font-size: clamp(22px,5.6vw,30px); letter-spacing: -.055em }
-  .active h3 { font-size: var(--headline); letter-spacing: -.05em }
+  .binding h3 { font-size: clamp(22px,5.6vw,30px); letter-spacing: -.055em }
+  .active .binding h3 { font-size: var(--headline); letter-spacing: -.05em }
   .type { font-size: 13px }
   .active .type { font-size: 15px }
   .volume:not(.active) .type { white-space: normal; max-width: 46cqw }
@@ -235,23 +271,39 @@ dialog[open] { animation: appear .18s both }
   .active .opener { align-items: flex-end; justify-content: flex-start; padding-bottom: var(--edge) }
   .active .more { animation: appear .18s .12s both }
   .source,.more { font-size: 16px; height: 44px; gap: 5px }
-  .spread { display: block }
-  .media { height: min(44svh,88vw,420px); padding: 18px }
-  .info { padding-top: 20px }
-  .pager { padding-top: 18px }
-  dialog { width: min(640px,94vw) }
-  #about { width: min(94vw,640px) }
+  dialog,#about { width: min(660px,94vw) }
   .close { top: 9px; right: 9px }
+  .project { --space: clamp(18px,5vw,30px) }
+  .spread { height: 92svh }
+  .reading { display: block; overflow: auto; overscroll-behavior: contain }
+  .info { overflow: visible }
+  .media { height: clamp(255px,min(86vw,42svh),435px); padding: var(--space); padding-bottom: 10px }
+  .full-size span { top: -7px; right: -7px; width: 32px; height: 32px }
+  figcaption { margin-top: 10px; gap: 8px; min-height: 44px }
+  .caption { font-size: 13px }
+  .thumbnails { gap: 4px }
+  .thumbnails button { width: 45px; height: 44px }
+  .story h2 { font-size: clamp(38px,9vw,52px) }
+  .story { padding-top: 22px }
+  .project .close { top: auto; bottom: 9px; right: 10px; border-color: currentColor }
+  .project-footer { padding: 9px 66px 9px var(--space) }
+  .project-footer .external { font-size: 15px }
+  .pager { gap: 6px }
+  .pager span { margin-right: 3px; font-size: 14px }
   #about h2 { padding-right: 28px }
 }
 @media (max-width:540px) { .intro span { display: block } }
+@media (max-width:390px) { .pager span { display: none } }
 @media (max-width:369px) {
   nav { gap: 7px }
   .nav-link { font-size: 15px }
   h1 { font-size: 26px }
   .intro span { display: inline }
   .volume { --gutter: 10px }
-  .source,.more { font-size: 15px }
+  .source,.more { font-size: 14px }
+  .project-footer { padding-inline: 10px 61px }
+  .project-footer .external { font-size: 14px }
+  .pager { gap: 4px }
   #about { --space: 18px }
   #about .contacts .external { font-size: 15px }
 }
@@ -259,8 +311,8 @@ dialog[open] { animation: appear .18s both }
   *,*::before,*::after { transition: none !important; animation: none !important }
 }
 /* Keep the project links and biography usable before the JS module runs. */
-.shelf:not([data-ready]) .opener { display: none }
-.shelf:not([data-ready]) .source {
+main:not([data-ready]) .opener { display: none }
+main:not([data-ready]) .source {
   display: flex; inset: 0; height: auto;
   align-items: end; justify-content: start; padding: 0 var(--gutter) var(--edge);
   font-size: clamp(13px,1vw,18px); line-height: 1.2;
@@ -270,6 +322,6 @@ dialog[open] { animation: appear .18s both }
   #about:target .close { display: none }
 }
 @media(max-width:940px) {
-  .shelf:not([data-ready]) .source { justify-content: flex-end }
-  .shelf:not([data-ready]) .volume:not(.active) .source .label { display: none }
+  main:not([data-ready]) .source { justify-content: flex-end }
+  main:not([data-ready]) .volume:not(.active) .source .label { display: none }
 }

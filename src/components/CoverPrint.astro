@@ -107,4 +107,91 @@ if (id === "kiwi-plus") {
       <use href="#spark" transform="translate(533 202) scale(.15)" />
     </>
   )}
+  {id === "cookcopilot" && (
+    <g transform="translate(300 286) rotate(-9)">
+      <defs>
+        <path id="dough" d="M0 -106 C50 -158 119 -138 118 -88 C191 -96 225 -33 179 0 C225 43 186 95 118 88 C110 143 47 150 0 106 C-56 157 -117 136 -118 88 C-186 104 -230 38 -179 0 C-221 -39 -187 -102 -118 -88 C-111 -143 -50 -148 0 -106Z" />
+      </defs>
+      {Array.from({ length: 35 }, (_, i) => (
+        <use href="#dough" transform={`translate(0 ${28 - i * 5}) scale(${round(1.065 - .00059 * i * i)}) rotate(${i * 3.5})`}
+          stroke="var(--stock)" stroke-width={i === 34 ? 7 : 3} fill={i === 34 ? "var(--cream)" : "currentColor"} />
+      ))}
+    </g>
+  )}
+  {id === "traceweave" && (
+    <g transform="translate(300 240)" fill="none" stroke="currentColor" stroke-width="2.2">
+      <defs>
+        <path id="strand" d="M-248 0C-248 -206 -33 -166 0 0S248 206 248 0S34 -166 0 0S-248 206 -248 0Z" />
+      </defs>
+      {Array.from({ length: 42 }, (_, i) => (
+        <use href="#strand" transform={`rotate(${round(i * 1.59 - 30)}) scale(${round(1 - i * .006)} ${round(1 - i * .011)})`}/>
+      ))}
+    </g>
+  )}
+  {id === "helix" && (
+    <g transform="translate(300 240) scale(.83) rotate(-28)">
+      {Array.from({ length: 42 }, (_, i) => {
+        const phase = i * PI / 22;
+        const x = round(148 * cos(phase));
+        const y = round(i * 9.4 - 193);
+        const d = round(50 * sin(phase));
+        return (
+          <g>
+            <path d={`M${-x} ${y - d}L${x} ${y + d}`} stroke="currentColor" stroke-width="5" />
+            {[1,-1].map(side => (
+              <circle cx={side * x} cy={y + side * d} r={round(26 + side * 10 * sin(phase))}
+                fill={side === 1 ? "currentColor" : "var(--cream)"} stroke={side === 1 ? "var(--stock)" : "currentColor"} stroke-width="3"/>
+            ))}
+          </g>
+        );
+      })}
+    </g>
+  )}
+  {id === "ai-ching" && (
+    <g transform="translate(300 240) rotate(-13)">
+      {Array.from({ length: 19 }, (_, i) => (
+        <circle cx={-58 + i * 4.8} cy={34 - i * 3} r="182" stroke="var(--stock)" stroke-width="2.8"/>
+      ))}
+      <g transform="translate(28.4 -20)">
+        <circle r="167" fill="none" stroke="var(--stock)" stroke-width="3" />
+        {Array.from({ length: 8 }, (_, i) => (
+          <g transform={`rotate(${i * 45})`} fill="var(--stock)">
+            {[0,1,2].map((j) => (
+              <path d={(i >> j) & 1 ? "M-35 0h30v11h-30zM5 0h30v11H5z" : "M-35 0h70v11h-70z"}
+                transform={`translate(0 ${-142 + j * 20})`} />
+            ))}
+          </g>
+        ))}
+        <rect x="-56" y="-56" width="112" height="112" fill="none" stroke="var(--stock)" stroke-width="3"/>
+        <rect x="-45" y="-45" width="90" height="90" fill="var(--stock)" />
+      </g>
+    </g>
+  )}
+  {id === "meaning-ish" && (
+    <g transform="translate(298 248) rotate(11)">
+      <defs>
+        <g id="question">
+          <path d="M-127 -76C-127 -211 125 -217 125 -82C125 1 38 4 38 55H-36C-36 -30 42 -32 42 -79C42 -129 -45 -123 -45 -76Z" />
+          <circle cy="114" r="45"/>
+        </g>
+      </defs>
+      {Array.from({ length: 20 }, (_, i) => (
+        <use href="#question" transform={`translate(${-70 + i * 6} ${39 - i * 4})`}
+          stroke={i === 19 ? "currentColor" : "var(--stock)"} stroke-width={i === 19 ? 4 : 2.3}
+          fill={i === 19 ? "var(--cream)" : "currentColor"} />
+      ))}
+    </g>
+  )}
+  {id === "forge" && (
+    <g transform="translate(258 231) scale(.89) rotate(28)">
+      <defs>
+        <path id="hammer" d="M-166 -142H166V-35H38V193H-38V-35H-166Z"/>
+      </defs>
+      {Array.from({ length: 17 }, (_, i) => (
+        <use href="#hammer" transform={`translate(${-45 + i * 5} ${45 - i * 5})`} stroke-width="3"
+          fill={i === 16 ? "var(--cream)" : "currentColor"} stroke={i === 16 ? "currentColor" : "var(--stock)"} />
+      ))}
+      <path d="M232 -97L189 -194L213 -229Z M247 -94L254 -220L292 -187Z M262 -85L322 -167L358 -135Z" />
+    </g>
+  )}
 </svg>

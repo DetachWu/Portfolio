@@ -1,5 +1,5 @@
-const shelf = document.querySelector<HTMLElement>(".shelf")!;
-const volumes = Array.from(shelf.querySelectorAll<HTMLElement>(".volume"));
+const portfolio = document.querySelector("main")!;
+const volumes = Array.from(portfolio.querySelectorAll<HTMLElement>(".volume"));
 const openers = volumes.map((volume) => volume.querySelector<HTMLButtonElement>(".opener")!);
 const about = document.querySelector<HTMLAnchorElement>('a[href="#about"]')!;
 const homeTitle = document.title;
@@ -7,8 +7,9 @@ let selected = 0;
 
 function unfold(index: number) {
   selected = index;
-  shelf.style.setProperty("--columns", volumes.map((_, i) => i === index ? "22fr" : "7fr").join(" "));
+  const row = volumes[index].parentElement;
   volumes.forEach((volume, i) => {
+    if (volume.parentElement !== row) return;
     const active = index === i;
     const name = volume.querySelector("h3")!.textContent;
     const button = openers[i];
@@ -33,10 +34,12 @@ function syncDialog() {
     return;
   }
   const index = volumes.findIndex((volume) => volume.dataset.work === target.id);
-  if (index >= 0 && index !== selected) unfold(index);
+  if (index >= 0) unfold(index);
   const section = target.id === "about" ? "About" : target.querySelector("h2")!.textContent;
   document.title = `${section} — ${homeTitle}`;
+  for (const img of target.querySelectorAll("img")) img.loading = "eager";
   target.showModal();
+  for (const panel of target.querySelectorAll(".reading, .info")) panel.scrollTop = 0;
   target.scrollTop = 0;
   if (step) target.querySelector<HTMLButtonElement>(`[data-step="${step}"]`)?.focus({ preventScroll: true });
 }
@@ -70,8 +73,15 @@ function browse(index: number) {
 }
 
 openers.forEach((button, index) => {
+  // Fetch a cover as soon as the reader shows interest, including keyboard focus.
+  const prepare = () => {
+    const image = document.getElementById(volumes[index].dataset.work!)?.querySelector("img");
+    if (image) image.loading = "eager";
+  };
+  button.addEventListener("pointerenter", prepare, { once: true });
+  button.addEventListener("focus", prepare, { once: true });
   button.addEventListener("click", () => {
-    if (selected === index) openSheet(volumes[index].dataset.work!);
+    if (volumes[index].classList.contains("active")) openSheet(volumes[index].dataset.work!);
     else unfold(index);
   });
 });
@@ -93,6 +103,18 @@ for (const dialog of document.querySelectorAll("dialog")) {
     if (event.clientX < rect.left || event.clientX > rect.right ||
         event.clientY < rect.top || event.clientY > rect.bottom) dismiss();
   });
+  const thumbs = dialog.querySelectorAll<HTMLButtonElement>(".thumbnails button");
+  for (const thumb of thumbs) {
+    thumb.addEventListener("click", () => {
+      const link = dialog.querySelector<HTMLAnchorElement>(".full-size")!;
+      const image = link.querySelector("img")!;
+      image.src = thumb.querySelector("img")!.src;
+      image.alt = thumb.dataset.alt!;
+      link.href = image.src;
+      dialog.querySelector(".caption")!.textContent = thumb.dataset.caption!;
+      for (const item of thumbs) item.setAttribute("aria-pressed", String(item === thumb));
+    });
+  }
   for (const button of dialog.querySelectorAll<HTMLButtonElement>("[data-step]")) {
     button.addEventListener("click", () => browse(selected + Number(button.dataset.step)));
   }
@@ -121,7 +143,7 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-shelf.dataset.ready = "";
+portfolio.dataset.ready = "";
 window.addEventListener("popstate", syncDialog);
 window.addEventListener("hashchange", syncDialog);
 syncDialog();
